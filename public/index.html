@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardGraf SG — Gestão</title>
+<meta name="description" content="Gestão CardGraf SG: resumo, prospecção de lojas e produtos e fornecedores.">
+<link rel="icon" href="logo.jpg">
+<link rel="stylesheet" href="estilo.css?v=2">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-inner">
+    <img class="logo" src="logo.jpg" alt="Logo CardGraf SG" width="56" height="56">
+    <div class="topo-titulo">
+      <strong>CardGraf SG</strong>
+      <span>Gestão</span>
+    </div>
+    <div class="topo-usuario" id="topo-usuario" hidden>
+      <span id="nome-usuario"></span>
+      <button type="button" class="btn btn-claro btn-pequeno" id="btn-sair">Sair</button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo" class="conteudo">
+  <p class="carregando" id="carregando" role="status">Carregando…</p>
+
+  <!-- ===== Autenticação ===== -->
+  <section id="tela-auth" hidden aria-labelledby="auth-titulo">
+    <div class="cartao auth-cartao">
+      <h1 id="auth-titulo">Entrar</h1>
+      <p class="texto-suave" id="auth-descricao"></p>
+
+      <form id="form-criar-admin" hidden novalidate>
+        <label for="criar-nome">Seu nome</label>
+        <input id="criar-nome" name="nome" type="text" autocomplete="name" required>
+        <label for="criar-usuario">Usuário (para entrar)</label>
+        <input id="criar-usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" required>
+        <label for="criar-senha">Senha</label>
+        <div class="campo-senha">
+          <input id="criar-senha" name="senha" type="password" autocomplete="new-password" aria-describedby="criar-senha-dica" required>
+          <button type="button" class="btn btn-claro btn-mostrar-senha" data-alvo="criar-senha" aria-pressed="false" aria-label="Mostrar senha">Mostrar</button>
+        </div>
+        <p class="dica-campo" id="criar-senha-dica" role="status">A senha precisa de pelo menos 8 caracteres.</p>
+        <label for="criar-senha2">Confirmar senha</label>
+        <div class="campo-senha">
+          <input id="criar-senha2" name="senha2" type="password" autocomplete="new-password" required>
+          <button type="button" class="btn btn-claro btn-mostrar-senha" data-alvo="criar-senha2" aria-pressed="false" aria-label="Mostrar senha">Mostrar</button>
+        </div>
+        <button type="submit" class="btn btn-rosa btn-grande">Criar acesso da administradora</button>
+      </form>
+
+      <form id="form-login" hidden novalidate>
+        <label for="login-usuario">Usuário</label>
+        <input id="login-usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" required>
+        <label for="login-senha">Senha</label>
+        <div class="campo-senha">
+          <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
+          <button type="button" class="btn btn-claro btn-mostrar-senha" data-alvo="login-senha" aria-pressed="false" aria-label="Mostrar senha">Mostrar</button>
+        </div>
+        <button type="submit" class="btn btn-rosa btn-grande">Entrar</button>
+        <button type="button" class="btn btn-texto" id="btn-tenho-convite">Tenho um convite</button>
+      </form>
+
+      <form id="form-convite" hidden novalidate>
+        <label for="convite-usuario">Usuário</label>
+        <input id="convite-usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" required>
+        <label for="convite-codigo">Código do convite</label>
+        <input id="convite-codigo" name="codigo" type="text" autocomplete="one-time-code" autocapitalize="characters" required>
+        <label for="convite-senha">Nova senha</label>
+        <div class="campo-senha">
+          <input id="convite-senha" name="senha" type="password" autocomplete="new-password" aria-describedby="convite-senha-dica" required>
+          <button type="button" class="btn btn-claro btn-mostrar-senha" data-alvo="convite-senha" aria-pressed="false" aria-label="Mostrar senha">Mostrar</button>
+        </div>
+        <p class="dica-campo" id="convite-senha-dica" role="status">A senha precisa de pelo menos 8 caracteres.</p>
+        <label for="convite-senha2">Confirmar nova senha</label>
+        <div class="campo-senha">
+          <input id="convite-senha2" name="senha2" type="password" autocomplete="new-password" required>
+          <button type="button" class="btn btn-claro btn-mostrar-senha" data-alvo="convite-senha2" aria-pressed="false" aria-label="Mostrar senha">Mostrar</button>
+        </div>
+        <button type="submit" class="btn btn-azul btn-grande">Aceitar convite e entrar</button>
+        <button type="button" class="btn btn-texto" id="btn-voltar-login">Voltar para entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Aplicativo ===== -->
+  <div id="tela-app" hidden>
+    <nav class="abas" aria-label="Seções">
+      <button type="button" class="aba" data-aba="resumo" aria-current="page">Resumo</button>
+      <button type="button" class="aba" data-aba="prospeccao">Prospecção</button>
+      <button type="button" class="aba" data-aba="produtos">Produtos</button>
+      <button type="button" class="aba" data-aba="usuarios" id="aba-usuarios" hidden>Usuários</button>
+    </nav>
+
+    <section id="secao-resumo" class="secao" aria-labelledby="resumo-titulo">
+      <h1 id="resumo-titulo">Resumo</h1>
+      <div class="cartao meta" id="meta-dia"></div>
+      <div class="grade-contadores" id="contadores"></div>
+      <div class="cartao">
+        <h2>Lojas por situação</h2>
+        <ul class="lista-status" id="resumo-status"></ul>
+      </div>
+    </section>
+
+    <section id="secao-prospeccao" class="secao" aria-labelledby="prospeccao-titulo" hidden>
+      <div class="secao-cabecalho">
+        <h1 id="prospeccao-titulo">Prospecção</h1>
+        <button type="button" class="btn btn-rosa" id="btn-nova-loja">Nova loja</button>
+      </div>
+      <form class="filtros" id="filtros-lojas">
+        <div class="campo campo-busca">
+          <label for="busca-loja">Buscar loja</label>
+          <input id="busca-loja" type="search" placeholder="Nome, categoria, detalhe…" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="filtro-tipo">Contato</label>
+          <select id="filtro-tipo">
+            <option value="">WhatsApp e DM</option>
+            <option value="WhatsApp">Só WhatsApp</option>
+            <option value="DM">Só DM</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-categoria">Categoria</label>
+          <select id="filtro-categoria"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="filtro-status">Situação</label>
+          <select id="filtro-status"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="filtro-responsavel">Responsável</label>
+          <select id="filtro-responsavel">
+            <option value="">Todos</option>
+            <option value="Suelen">Suelen</option>
+            <option value="Parceiro">Parceiro</option>
+          </select>
+        </div>
+      </form>
+      <p class="texto-suave" id="lojas-total" role="status"></p>
+      <div class="lista-cards" id="lista-lojas"></div>
+      <nav class="paginacao" aria-label="Páginas de lojas">
+        <button type="button" class="btn btn-claro" id="lojas-anterior">Anterior</button>
+        <span id="lojas-pagina"></span>
+        <button type="button" class="btn btn-claro" id="lojas-proxima">Próxima</button>
+      </nav>
+    </section>
+
+    <section id="secao-produtos" class="secao" aria-labelledby="produtos-titulo" hidden>
+      <div class="secao-cabecalho">
+        <h1 id="produtos-titulo">Produtos e fornecedores</h1>
+        <button type="button" class="btn btn-rosa" id="btn-novo-produto">Novo produto</button>
+      </div>
+      <form class="filtros" id="filtros-produtos">
+        <div class="campo campo-busca">
+          <label for="busca-produto">Buscar produto</label>
+          <input id="busca-produto" type="search" placeholder="Nome, categoria, fornecedor…" autocomplete="off">
+        </div>
+      </form>
+      <p class="texto-suave" id="produtos-total" role="status"></p>
+      <div class="lista-cards" id="lista-produtos"></div>
+    </section>
+
+    <section id="secao-usuarios" class="secao" aria-labelledby="usuarios-titulo" hidden>
+      <h1 id="usuarios-titulo">Usuários</h1>
+      <div class="cartao">
+        <h2>Gerar convite</h2>
+        <p class="texto-suave">A pessoa usa o código uma vez, na tela “Tenho um convite”, e cria a própria senha.</p>
+        <form id="form-gerar-convite" novalidate>
+          <label for="novo-nome">Nome da pessoa</label>
+          <input id="novo-nome" type="text" autocomplete="off" required>
+          <label for="novo-usuario">Usuário (para entrar)</label>
+          <input id="novo-usuario" type="text" autocomplete="off" autocapitalize="none" required>
+          <button type="submit" class="btn btn-azul btn-grande">Gerar código de convite</button>
+        </form>
+        <div id="convite-gerado" hidden></div>
+      </div>
+      <div class="lista-cards" id="lista-usuarios"></div>
+    </section>
+  </div>
+</main>
+
+<!-- Modal genérico (detalhes, edição e confirmações) -->
+<div class="modal-fundo" id="modal-fundo" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-cabecalho">
+      <h2 id="modal-titulo"></h2>
+      <button type="button" class="btn btn-claro btn-pequeno" id="modal-fechar" aria-label="Fechar">Fechar</button>
+    </div>
+    <div id="modal-corpo"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js?v=2"></script>
+</body>
+</html>
