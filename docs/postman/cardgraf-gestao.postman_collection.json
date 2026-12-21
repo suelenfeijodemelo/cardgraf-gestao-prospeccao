@@ -1,0 +1,633 @@
+{
+  "info": {
+    "name": "CardGraf Gestão — API",
+    "description": "API do site de gestão CardGraf SG. Sucesso: { data }. Erro: { erro: { codigo, mensagem, campo? } }.\n\nAutenticação por cookie de sessão (cg_sessao, httpOnly): faça login (ou crie a administradora / aceite o convite) e o Postman guarda o cookie no jar do domínio — não há token para colar em header. Em http://localhost o cookie Secure pode exigir habilitar cookies no Postman; se a sessão não persistir localmente, teste pelo navegador.\n\nTodos os dados dos exemplos são fictícios. Senhas dos exemplos são marcadores: troque pela sua, nunca commite a real.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8787"
+    },
+    {
+      "key": "lojaId",
+      "value": ""
+    },
+    {
+      "key": "produtoId",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "codigoConvite",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "Saúde",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/saude",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "saude"
+              ]
+            },
+            "description": "Público. Retorna { data: { ok: true } }."
+          }
+        },
+        {
+          "name": "Status da autenticação",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "status"
+              ]
+            },
+            "description": "Público. precisaCriarAdmin=true só antes do primeiro acesso; usuario é quem está logado (ou null)."
+          }
+        },
+        {
+          "name": "Criar administradora (primeiro acesso, 1x)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/criar-admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "criar-admin"
+              ]
+            },
+            "description": "Público, uma única vez: depois responde 409 admin_ja_existe. Senha com 8+ caracteres. Já entra logada (cookie).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Administradora Exemplo\",\n  \"usuario\": \"admin-exemplo\",\n  \"senha\": \"TROQUE-POR-UMA-SENHA-SUA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "5 falhas em 15 min (usuário+IP) bloqueiam por 15 min (429 muitas_tentativas).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin-exemplo\",\n  \"senha\": \"TROQUE-POR-UMA-SENHA-SUA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quem sou eu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/eu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "eu"
+              ]
+            },
+            "description": "Usuário da sessão atual; 401 sem login."
+          }
+        },
+        {
+          "name": "Sair",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sair",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sair"
+              ]
+            },
+            "description": "Revoga a sessão atual e limpa o cookie."
+          }
+        },
+        {
+          "name": "Aceitar convite (cria o parceiro)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/aceitar-convite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "aceitar-convite"
+              ]
+            },
+            "description": "Código de uso único, 7 dias, gerado pela administradora. Já entra logado (cookie).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"parceiro-exemplo\",\n  \"codigo\": \"{{codigoConvite}}\",\n  \"senha\": \"TROQUE-POR-UMA-SENHA-SUA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuários (só administradora)",
+      "item": [
+        {
+          "name": "Listar usuários",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "403 para o parceiro."
+          }
+        },
+        {
+          "name": "Gerar convite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/convite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "convite"
+              ]
+            },
+            "description": "Retorna o código uma única vez (no banco fica só o hash). Convite novo invalida o anterior do mesmo usuário.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Parceiro Exemplo\",\n  \"usuario\": \"parceiro-exemplo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.codigo) pm.collectionVariables.set('codigoConvite', j.data.codigo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revogar sessões de um usuário",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{usuarioId}}/revogar-sessoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioId}}",
+                "revogar-sessoes"
+              ]
+            },
+            "description": "Desconecta todos os aparelhos da pessoa na hora."
+          }
+        },
+        {
+          "name": "Excluir usuário",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "Exclui e revoga sessões. Não exclui a si mesma nem a última administradora."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resumo",
+      "item": [
+        {
+          "name": "Resumo do dia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resumo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resumo"
+              ]
+            },
+            "description": "Contadores da prospecção e de produtos, contatos de hoje (America/Recife) e meta do dia (10-15)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lojas (prospecção)",
+      "item": [
+        {
+          "name": "Listar lojas (busca, filtros, paginação)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lojas?busca=&tipo=WhatsApp&categoria=&status=Não contatado&responsavel=&pagina=1&tamanho=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lojas"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": ""
+                },
+                {
+                  "key": "tipo",
+                  "value": "WhatsApp"
+                },
+                {
+                  "key": "categoria",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": "Não contatado"
+                },
+                {
+                  "key": "responsavel",
+                  "value": ""
+                },
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "tamanho",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Filtros opcionais: busca, tipo (WhatsApp|DM), categoria, status, responsavel. pagina padrão 1, tamanho padrão 50, teto 100."
+          }
+        },
+        {
+          "name": "Criar loja",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lojas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lojas"
+              ]
+            },
+            "description": "Telefone fictício. link_contato só aceita URL http/https ou vazio (ex.: link curto wa.me/message/...).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Loja Exemplo Um\",\n  \"categoria\": \"Roupas\",\n  \"origem\": \"Exemplo\",\n  \"detalhe\": \"Bairro Exemplo\",\n  \"telefone\": \"5581000000001\",\n  \"link_contato\": \"\",\n  \"instagram\": \"\",\n  \"tipo\": \"WhatsApp\",\n  \"mensagem\": \"Olá, Loja Exemplo Um! Sou a Suelen, da CardGraf SG. Posso te enviar um orçamento sem compromisso?\",\n  \"status\": \"Não contatado\",\n  \"dataContato\": null,\n  \"observacoes\": \"\",\n  \"responsavel\": \"\",\n  \"dataRetorno\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.id) pm.collectionVariables.set('lojaId', String(j.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalhe da loja",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lojas/{{lojaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lojas",
+                "{{lojaId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Editar loja (parcial: omitido mantém)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/lojas/{{lojaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lojas",
+                "{{lojaId}}"
+              ]
+            },
+            "description": "Situações: Não contatado, Mensagem enviada, Respondeu, Pediu orçamento, Fechou pedido, Sem interesse. Responsável: '', Suelen ou Parceiro.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Mensagem enviada\",\n  \"responsavel\": \"Suelen\",\n  \"dataContato\": \"2026-12-21\",\n  \"dataRetorno\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir loja",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/lojas/{{lojaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "lojas",
+                "{{lojaId}}"
+              ]
+            },
+            "description": "Definitivo: some de lista, busca e resumo; o seed não ressuscita."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produtos e fornecedores",
+      "item": [
+        {
+          "name": "Listar produtos (busca)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produtos?busca=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produtos"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Preço de venda e lucro calculados no servidor; sem custo/margem vêm null."
+          }
+        },
+        {
+          "name": "Criar produto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produtos"
+              ]
+            },
+            "description": "Dinheiro em centavos; margem sobre a venda em pontos-base (4000 = 40%). Custo 6000 + margem 4000 -> venda 10000, lucro 4000. Custo zero/vazio = não informado (null).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cartões de visita (exemplo)\",\n  \"categoria\": \"Papelaria\",\n  \"descricao\": \"Produto fictício\",\n  \"quantidade\": \"\",\n  \"fornecedor\": \"\",\n  \"contatoFornecedor\": \"\",\n  \"precoCustoCentavos\": 6000,\n  \"margemBps\": 4000,\n  \"prazo\": \"\",\n  \"observacoes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.id) pm.collectionVariables.set('produtoId', String(j.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar produto (parcial)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/produtos/{{produtoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precoCustoCentavos\": 6500,\n  \"margemBps\": 4000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir produto",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produtos/{{produtoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produtos",
+                "{{produtoId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
