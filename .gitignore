@@ -1,0 +1,16 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+dist/
+coverage/
+# Seed real da planilha: contém telefones das lojas — nunca commitar.
+seed-planilha.json
+*.log
+
+.deploy/
+
+# Config real do deploy (database_id): usar wrangler.example.toml como modelo.
+wrangler.toml

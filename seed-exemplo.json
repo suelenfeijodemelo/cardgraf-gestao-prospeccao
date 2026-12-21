@@ -1,0 +1,73 @@
+{
+  "lojas": [
+    {
+      "categoria": "Roupas",
+      "chaveOrigem": "loja-exemplo-1",
+      "dataContato": null,
+      "dataRetorno": null,
+      "detalhe": "Bairro Exemplo",
+      "instagram": "",
+      "link_contato": "",
+      "mensagem": "Olá, Loja Exemplo Um! Sou a Suelen, da CardGraf SG. Posso te enviar um orçamento sem compromisso?",
+      "nome": "Loja Exemplo Um",
+      "numero": 1,
+      "observacoes": "",
+      "origem": "Exemplo",
+      "responsavel": "",
+      "status": "Não contatado",
+      "telefone": "5581000000001",
+      "tipo": "WhatsApp"
+    },
+    {
+      "categoria": "Calçados",
+      "chaveOrigem": "loja-exemplo-2",
+      "dataContato": null,
+      "dataRetorno": null,
+      "detalhe": "",
+      "instagram": "@lojaexemplo2",
+      "link_contato": "",
+      "mensagem": "Olá, Loja Exemplo Dois! Sou a Suelen, da CardGraf SG. Posso te enviar um orçamento sem compromisso?",
+      "nome": "Loja Exemplo Dois",
+      "numero": 2,
+      "observacoes": "",
+      "origem": "Exemplo",
+      "responsavel": "",
+      "status": "Não contatado",
+      "telefone": "",
+      "tipo": "DM"
+    },
+    {
+      "categoria": "Bijuterias e joias",
+      "chaveOrigem": "loja-exemplo-3",
+      "dataContato": null,
+      "dataRetorno": null,
+      "detalhe": "Loja fictícia só com link curto de WhatsApp, sem telefone",
+      "instagram": "",
+      "link_contato": "https://wa.me/message/EXEMPLOFICTICIO",
+      "mensagem": "Olá, Loja Exemplo Três! Sou a Suelen, da CardGraf SG. Posso te enviar um orçamento sem compromisso?",
+      "nome": "Loja Exemplo Três",
+      "numero": 3,
+      "observacoes": "",
+      "origem": "Exemplo",
+      "responsavel": "",
+      "status": "Não contatado",
+      "telefone": "",
+      "tipo": "WhatsApp"
+    }
+  ],
+  "produtos": [
+    {
+      "categoria": "Papelaria",
+      "chaveOrigem": "produto-exemplo-1",
+      "contatoFornecedor": "",
+      "descricao": "Produto fictício para teste local",
+      "fornecedor": "",
+      "margemBps": 4000,
+      "nome": "Cartões de visita (exemplo)",
+      "observacoes": "",
+      "prazo": "",
+      "precoCustoCentavos": 6000,
+      "quantidade": ""
+    }
+  ]
+}
